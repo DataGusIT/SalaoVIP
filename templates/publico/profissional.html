@@ -1,0 +1,22 @@
+{% extends "publico/base.html" %}{% load ui %}
+{% block titulo %}{{ prof.nome_exibicao }} · {{ salao.nome }}{% endblock %}
+{% block conteudo %}
+<div class="largura pagina pilha-g">
+  <div class="perfil-topo">{% avatar prof "gg" %}<div class="cresce">
+    <h1 class="titulo">{{ prof.nome_exibicao }}</h1>
+    <p class="suave">{{ prof.especialidade }}</p>
+    {% if prof.media %}<p class="nota">{% icone "star" %}{{ prof.media|floatformat:1 }} <span class="suave">em {{ prof.total_avaliacoes }} avaliaç{{ prof.total_avaliacoes|pluralize:"ão,ões" }}</span></p>{% endif %}
+  </div></div>
+  {% if prof.bio %}<p>{{ prof.bio|linebreaksbr }}</p>{% endif %}
+  <section class="pilha"><h2>Serviços</h2><div class="opcoes-servico">
+    {% for s in prof.servicos_ativos %}<div class="servico-linha"><div class="cresce"><strong>{{ s.nome }}</strong><p class="suave pequeno">{{ s.duracao_minutos|duracao }}{% if s.descricao %} · {{ s.descricao }}{% endif %}</p></div><b class="num">{{ s.preco|reais }}</b><a class="botao compacto" href="{% url 'agenda:agendar' %}?servico={{ s.pk }}" aria-label="Agendar {{ s.nome }}">Agendar</a></div>{% endfor %}
+  </div></section>
+  {% if prof.portfolio.all %}<section class="pilha"><h2>Trabalhos</h2><div class="mosaico">
+    {% for f in prof.portfolio.all %}<button type="button" data-foto="{{ f.imagem.url }}"><img src="{{ f.imagem.url }}" alt="{{ f.descricao|default:'Trabalho do portfólio' }}" loading="lazy"></button>{% endfor %}
+  </div></section>
+  <dialog class="galeria" id="galeria" aria-label="Foto ampliada"><img src="data:," alt=""><div class="galeria-barra"><button class="botao-icone" type="button" data-passo="-1" aria-label="Foto anterior">{% icone "chevron-left" %}</button><span data-posicao></span><button class="botao-icone" type="button" data-passo="1" aria-label="Próxima foto">{% icone "chevron-right" %}</button><button class="botao-icone" type="button" data-fechar aria-label="Fechar">{% icone "x" %}</button></div></dialog>{% endif %}
+  {% if avaliacoes %}<section class="pilha"><h2>O que dizem os clientes</h2><div class="equipe">
+    {% for a in avaliacoes %}<figure class="cartao pilha"><span class="nota">{% icone "star" %}{{ a.nota }}</span><blockquote style="margin:0" class="quebra">{{ a.comentario }}</blockquote><figcaption class="suave pequeno">{{ a.agendamento.cliente.primeiro_nome }}, {{ a.criado_em|date:"M Y"|lower }}</figcaption></figure>{% endfor %}
+  </div></section>{% endif %}
+</div>
+{% endblock %}

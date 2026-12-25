@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% load ui static %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'css/painel.css' %}">{% endblock %}
+{% block corpo %}{% with rota=request.resolver_match.view_name %}
+<div class="painel">
+  <div class="barra-movel"><button class="botao-icone" type="button" data-menu aria-expanded="false" aria-controls="lateral" aria-label="Abrir menu">{% icone "menu" %}</button><a class="marca" href="{% url 'agenda:painel' %}">{% include "componentes/marca.html" %}</a><a class="botao-icone" href="{% url 'agenda:encaixe' %}" aria-label="Novo atendimento">{% icone "plus" %}</a></div>
+  <aside class="lateral" id="lateral">
+    <a class="marca" href="{% url 'agenda:painel' %}">{% include "componentes/marca.html" %}</a>
+    <nav aria-label="Painel">
+      <a href="{% url 'agenda:painel' %}"{% if rota == 'agenda:painel' %} aria-current="page"{% endif %}>{% icone "layout-dashboard" %} Visão geral</a>
+      <a href="{% url 'agenda:agenda' %}"{% if rota == 'agenda:agenda' or rota == 'agenda:atendimento' or rota == 'agenda:encaixe' %} aria-current="page"{% endif %}>{% icone "calendar-days" %} Agenda</a>
+      <a href="{% url 'agenda:clientes' %}"{% if rota == 'agenda:clientes' or rota == 'agenda:cliente' %} aria-current="page"{% endif %}>{% icone "users" %} Clientes</a>
+      <a href="{% url 'agenda:servicos' %}"{% if rota == 'agenda:servicos' or rota == 'agenda:editar_servico' %} aria-current="page"{% endif %}>{% icone "scissors" %} Serviços</a>
+      <a href="{% url 'agenda:expediente' %}"{% if rota == 'agenda:expediente' %} aria-current="page"{% endif %}>{% icone "clock" %} Expediente</a>
+      <a href="{% url 'agenda:portfolio' %}"{% if rota == 'agenda:portfolio' %} aria-current="page"{% endif %}>{% icone "images" %} Portfólio</a>
+    </nav>
+    {% if user.eh_gestor %}<nav aria-label="Gestão">
+      <a href="{% url 'contas:equipe' %}"{% if rota == 'contas:equipe' %} aria-current="page"{% endif %}>{% icone "user-plus" %} Equipe</a>
+      <a href="{% url 'salao:configuracoes' %}"{% if rota == 'salao:configuracoes' %} aria-current="page"{% endif %}>{% icone "settings" %} Configurações</a>
+    </nav>{% endif %}
+    <nav class="conta" aria-label="Conta">
+      <a href="{% url 'notificacoes:listar' %}"{% if rota == 'notificacoes:listar' %} aria-current="page"{% endif %}>{% icone "bell" %} Notificações{% if notificacoes_nao_lidas %}<span class="contagem">{{ notificacoes_nao_lidas }}</span>{% endif %}</a>
+      <a href="{% url 'salao:home' %}">{% icone "store" %} Ver o site</a>
+      <a href="{% url 'contas:perfil' %}"{% if rota == 'contas:perfil' %} aria-current="page"{% endif %}>{% icone "user" %} {{ user.primeiro_nome }}</a>
+      <form method="post" action="{% url 'contas:sair' %}">{% csrf_token %}<button>{% icone "log-out" %} Sair</button></form>
+    </nav>
+  </aside>
+  <main class="conteudo" id="conteudo">{% block conteudo %}{% endblock %}</main>
+</div>
+<dialog class="gaveta" id="gaveta" aria-label="Atendimento"><div class="gaveta-topo"><strong>Atendimento</strong><button class="botao-icone" type="button" data-fechar aria-label="Fechar">{% icone "x" %}</button></div><div class="gaveta-corpo"></div></dialog>
+{% endwith %}{% endblock %}

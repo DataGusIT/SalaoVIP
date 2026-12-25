@@ -1,0 +1,7 @@
+{% extends "contas/base_acesso.html" %}{% load ui %}
+{% block titulo %}Definir senha · {{ salao.nome }}{% endblock %}
+{% block formulario %}
+{% if validlink %}<h1 class="titulo">Crie sua senha</h1>
+<form method="post" class="pilha">{% csrf_token %}{% include "componentes/erros.html" %}{% campo form.new_password1 %}{% campo form.new_password2 %}<button class="botao largo">Salvar e entrar</button></form>
+{% else %}<h1 class="titulo">Este link expirou</h1><p>Links de senha valem por 24 horas e só funcionam uma vez.</p><a class="botao" href="{% url 'contas:recuperar_senha' %}">Pedir um novo link</a>{% endif %}
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% load ui %}
+{% block corpo %}
+<header class="topo"><div class="largura topo-barra">
+  <a class="marca{% if user.is_authenticated %} logado{% endif %}" href="{% url 'salao:home' %}" aria-label="{{ salao.nome }}, início">{% include "componentes/marca.html" %}</a>
+  {% with rota=request.resolver_match.view_name %}
+  <nav aria-label="Principal">
+    {% if user.is_authenticated %}
+      {% if user.eh_equipe %}<a href="{% url 'agenda:painel' %}">Painel</a>{% else %}<a href="{% url 'contas:inicio' %}"{% if rota == 'contas:inicio' %} aria-current="page"{% endif %}>Meus horários</a>{% endif %}
+      <a class="so-largo" href="{% url 'agenda:agendar' %}"{% if rota == 'agenda:agendar' %} aria-current="page"{% endif %}>Agendar</a>
+      <a class="botao-icone" href="{% url 'notificacoes:listar' %}" aria-label="Notificações{% if notificacoes_nao_lidas %}: {{ notificacoes_nao_lidas }} não lidas{% endif %}">{% icone "bell" %}{% if notificacoes_nao_lidas %}<span class="contador">{{ notificacoes_nao_lidas }}</span>{% endif %}</a>
+      <a class="botao-icone" href="{% url 'contas:perfil' %}" aria-label="Meu perfil">{% icone "user" %}</a>
+      <form method="post" action="{% url 'contas:sair' %}">{% csrf_token %}<button class="botao-icone" aria-label="Sair">{% icone "log-out" %}</button></form>
+    {% else %}
+      <a class="so-largo" href="{% url 'salao:home' %}#equipe">Equipe</a>
+      <a class="so-largo" href="{% url 'salao:home' %}#visita">Onde fica</a>
+      <a href="{% url 'contas:entrar' %}">Entrar</a>
+      <a class="botao latao compacto" href="{% url 'agenda:agendar' %}">Agendar</a>
+    {% endif %}
+  </nav>{% endwith %}
+</div></header>
+<main id="conteudo">{% block conteudo %}{% endblock %}</main>
+<footer class="rodape"><div class="largura">
+  <a class="marca" href="{% url 'salao:home' %}">{% include "componentes/marca.html" %}</a>
+  <p class="pequeno">{{ salao.endereco }}{% if salao.telefone %}<br>{{ salao.telefone }}{% endif %}</p>
+  <div class="linha linha-quebra pequeno">
+    {% if salao.email %}<a href="mailto:{{ salao.email }}">{{ salao.email }}</a>{% endif %}
+    {% if salao.instagram %}<a href="https://instagram.com/{{ salao.instagram|urlencode:'' }}" rel="noopener" target="_blank">Instagram</a>{% endif %}
+    <span>&copy; {% now "Y" %} Gustavo Moreno Souza</span>
+  </div>
+</div></footer>
+{% endblock %}

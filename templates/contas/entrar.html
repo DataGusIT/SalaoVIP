@@ -1,0 +1,12 @@
+{% extends "contas/base_acesso.html" %}{% load ui %}
+{% block titulo %}Entrar · {{ salao.nome }}{% endblock %}
+{% block formulario %}
+<h1 class="titulo">Entrar</h1>
+{% if bloqueado %}<div class="aviso erro" role="alert">{% icone "lock" %}<p>Muitas tentativas seguidas. Aguarde 15 minutos ou <a href="{% url 'contas:recuperar_senha' %}">recupere a senha</a>.</p></div>{% endif %}
+{% if '/agendar/' in next %}<div class="aviso">{% icone "calendar-check" %}<p>Seu horário está escolhido. Entre para confirmar.</p></div>{% endif %}
+<form method="post" class="pilha">{% csrf_token %}{% include "componentes/erros.html" %}
+  {% campo form.username %}{% campo form.password %}<input type="hidden" name="next" value="{{ next }}">
+  <button class="botao largo">Entrar</button>
+</form>
+<div class="linha linha-quebra entre pequeno"><a href="{% url 'contas:criar_conta' %}{% if next %}?next={{ next|urlencode:'' }}{% endif %}">Criar conta</a><a href="{% url 'contas:recuperar_senha' %}">Esqueci a senha</a></div>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "contas/base_acesso.html" %}{% load ui %}
+{% block titulo %}Recuperar senha · {{ salao.nome }}{% endblock %}
+{% block formulario %}
+<div class="pilha"><h1 class="titulo">Recuperar senha</h1>
+{% if email_ativo %}<p class="suave">Informe o e-mail da conta. Enviaremos um link para criar uma senha nova.</p></div>
+<form method="post" class="pilha">{% csrf_token %}{% campo form.email %}<button class="botao largo">Enviar link</button></form>
+{% else %}<p>O envio de e-mails ainda não está ativo. Fale com o salão{% if salao.telefone %} pelo telefone {{ salao.telefone }}{% endif %} para recuperar o acesso.</p></div>{% endif %}
+<a class="pequeno" href="{% url 'contas:entrar' %}">Voltar para entrar</a>
+{% endblock %}

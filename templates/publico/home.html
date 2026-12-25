@@ -1,0 +1,61 @@
+{% extends "publico/base.html" %}{% load ui %}
+{% block titulo %}{{ salao.nome }}: agende seu horário{% endblock %}
+{% block conteudo %}
+<section class="abertura"><div class="largura">
+  <div>
+    <h1>Sua melhor versão tem hora marcada.</h1>
+    <p>{{ salao.descricao }}</p>
+    <div class="linha linha-quebra">
+      <a class="botao latao" href="{% url 'agenda:agendar' %}">Agendar horário</a>
+    </div>
+  </div>
+  {% if proximos %}
+  <div class="vagas">
+    <h2>Próximos horários livres</h2>
+    {% for v in proximos %}
+    <a class="vaga" href="{% url 'agenda:agendar' %}?prof={{ v.prof.pk }}">
+      {% avatar v.prof %}
+      <span><strong>{{ v.prof.nome_exibicao }}</strong><span class="suave pequeno">{{ v.prof.especialidade|default:v.servico.nome }}</span></span>
+      <span class="vaga-hora"><b class="num">{{ v.inicio|date:"H:i" }}</b>{{ v.inicio|date:"D, d/m"|lower }}</span>
+    </a>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div></section>
+
+<section class="secao" id="equipe"><div class="largura">
+  <div class="secao-topo"><h2 class="titulo">Escolha quem vai cuidar de você</h2><p class="suave">Os preços estão à vista, sem surpresa na hora de pagar.</p></div>
+  <div class="equipe">
+    {% for prof in equipe %}
+    <article class="pessoa">
+      {% if prof.portfolio.all|length >= 3 %}<div class="faixa-fotos">{% for foto in prof.portfolio.all|slice:":3" %}<img src="{{ foto.imagem.url }}" alt="{{ foto.descricao|default:'Trabalho do portfólio' }}" loading="lazy">{% endfor %}</div>{% endif %}
+      <div class="pessoa-topo">{% avatar prof "g" %}<div>
+        <h3><a href="{% url 'salao:profissional' prof.pk %}">{{ prof.nome_exibicao }}</a></h3>
+        {% if prof.especialidade %}<p class="suave pequeno">{{ prof.especialidade }}</p>{% endif %}
+        {% if prof.media %}<p class="nota pequeno">{% icone "star" %}{{ prof.media|floatformat:1 }} <span class="suave">({{ prof.total_avaliacoes }})</span></p>{% endif %}
+      </div></div>
+      <ul class="menu-servicos">
+        {% for s in prof.servicos_ativos|slice:":4" %}<li><span>{{ s.nome }}</span><span class="pontos"></span><span class="num">{{ s.preco|reais }}</span></li>{% endfor %}
+      </ul>
+      <div class="pessoa-pe"><a class="botao leve" href="{% url 'agenda:agendar' %}?prof={{ prof.pk }}">Agendar com {{ prof.primeiro_nome }}</a></div>
+    </article>
+    {% empty %}<p class="suave">A equipe está sendo montada. Volte em breve.</p>{% endfor %}
+  </div>
+</div></section>
+
+<section class="secao tom" id="visita"><div class="largura visita">
+  <div class="pilha-g">
+    <h2 class="titulo">Onde fica</h2>
+    <dl>
+      {% if salao.endereco %}<div><dt>Endereço</dt><dd>{{ salao.endereco }}</dd></div>{% endif %}
+      {% if salao.telefone %}<div><dt>Telefone</dt><dd>{{ salao.telefone }}</dd></div>{% endif %}
+      {% if salao.email %}<div><dt>E-mail</dt><dd><a href="mailto:{{ salao.email }}">{{ salao.email }}</a></dd></div>{% endif %}
+    </dl>
+    <div class="linha linha-quebra">
+      {% if salao.endereco %}<a class="botao leve" href="https://www.google.com/maps/search/?api=1&amp;query={{ salao.endereco|urlencode:'' }}" target="_blank" rel="noopener">{% icone "map-pin" %} Como chegar</a>{% endif %}
+      {% if salao.telefone|whatsapp %}<a class="botao leve" href="{{ salao.telefone|whatsapp }}" target="_blank" rel="noopener">{% icone "message-circle" %} WhatsApp</a>{% endif %}
+    </div>
+  </div>
+  {% if salao.endereco %}<iframe title="Mapa do endereço" src="https://www.google.com/maps?q={{ salao.endereco|urlencode:'' }}&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>{% endif %}
+</div></section>
+{% endblock %}

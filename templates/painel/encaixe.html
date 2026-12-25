@@ -1,0 +1,14 @@
+{% extends "painel/base.html" %}{% load ui %}
+{% block titulo %}Novo atendimento · {{ salao.nome }}{% endblock %}
+{% block conteudo %}
+<div class="cabecalho"><div><h1>Novo atendimento</h1><p>Agenda de {{ prof.nome_exibicao }}</p></div>{% include "componentes/seletor_prof.html" %}</div>
+<form method="post" class="cartao pilha-g" style="max-width:46rem">{% csrf_token %}{% include "componentes/erros.html" %}{{ form.cliente }}
+  <section class="pilha"><h2>Cliente</h2>
+    <div class="linha entre" data-cliente-escolhido{% if not cliente %} hidden{% endif %}><strong>{{ cliente.nome_exibicao|default:"" }}</strong><button class="botao leve compacto" type="button">Trocar</button></div>
+    <div class="busca" data-busca-cliente="{% url 'agenda:buscar_clientes' %}"{% if cliente %} hidden{% endif %}><div class="campo"><label for="busca">Buscar cadastrado</label><input id="busca" type="search" placeholder="Nome ou telefone" autocomplete="off"></div><div class="sugestoes" hidden></div></div>
+    <div data-cliente-novo{% if cliente %} hidden{% endif %}><p class="suave pequeno" style="margin-bottom:.75rem">Ou cadastre rapidinho:</p><div class="grade-campos">{% campo form.nome %}{% campo form.telefone %}</div></div>
+  </section>
+  <section class="pilha"><h2>Atendimento</h2><div class="grade-campos">{% campo form.servico "inteiro" %}{% campo form.data %}{% campo form.hora %}{% campo form.observacao "inteiro" %}</div></section>
+  <div class="linha linha-quebra"><button class="botao">Marcar atendimento</button><a class="botao leve" href="{% url 'agenda:agenda' %}">Voltar</a></div>
+</form>
+{% endblock %}

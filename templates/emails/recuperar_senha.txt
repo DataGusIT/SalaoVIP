@@ -1,0 +1,7 @@
+{% autoescape off %}Olá, {{ user.primeiro_nome }}!
+
+Recebemos um pedido para criar uma senha nova. Abra o link:
+{{ protocol }}://{{ domain }}{% url 'contas:definir_senha' uidb64=uid token=token %}
+
+O link vale por 24 horas. Se não foi você, ignore este e-mail: sua senha continua a mesma.
+{% endautoescape %}

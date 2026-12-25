@@ -1,0 +1,7 @@
+{% extends "painel/base.html" %}{% load ui %}
+{% block titulo %}Serviços · {{ salao.nome }}{% endblock %}
+{% block conteudo %}
+<div class="cabecalho"><div><h1>Serviços</h1><p>O que {{ prof.primeiro_nome }} oferece no agendamento online</p></div>{% include "componentes/seletor_prof.html" %}</div>
+<div class="colunas"><section class="cartao">{% if lista %}<ul class="lista">{% for s in lista %}<li><div class="cresce"><strong>{{ s.nome }}</strong><span class="suave pequeno">{{ s.duracao_minutos|duracao }}{% if s.descricao %} · {{ s.descricao }}{% endif %}</span></div>{% if not s.ativo %}<span class="selo neutro">Desativado</span>{% endif %}<b class="num">{{ s.preco|reais }}</b><a class="botao-icone" href="{% url 'agenda:editar_servico' s.pk %}" aria-label="Editar {{ s.nome }}">{% icone "pencil" %}</a></li>{% endfor %}</ul>{% else %}<div class="vazio">{% icone "scissors" %}<strong>Nenhum serviço ainda</strong><p>{{ prof.primeiro_nome }} só aparece no site depois do primeiro serviço.</p></div>{% endif %}</section>
+<form method="post" class="cartao pilha">{% csrf_token %}<h2>Adicionar serviço</h2>{% include "componentes/erros.html" %}{% campo form.nome %}<div class="grade-campos" style="grid-template-columns:repeat(2,minmax(0,1fr))">{% campo form.preco %}{% campo form.duracao_minutos %}</div>{% campo form.descricao %}{% campo form.ativo %}<div><button class="botao">Adicionar serviço</button></div></form></div>
+{% endblock %}

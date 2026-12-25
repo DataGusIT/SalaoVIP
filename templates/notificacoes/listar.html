@@ -1,34 +1,7 @@
-{% extends 'base.html' %}
-{% block title %}Notificações | Salão VIP{% endblock %}
-
-{% block content %}
-<div class="container py-5">
-    <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h3 class="fw-bold" style="font-family: 'Outfit';">Notificações</h3>
-                <span class="badge bg-light text-dark rounded-pill">{{ notificacoes.count }} total</span>
-            </div>
-
-            <div class="list-group shadow-sm rounded-4 overflow-hidden">
-                {% for notif in notificacoes %}
-                <a href="{{ notif.link|default:'#' }}" class="list-group-item list-group-item-action p-4 border-0 border-bottom {% if not notif.lida %}bg-warning bg-opacity-10{% endif %}">
-                    <div class="d-flex w-100 justify-content-between align-items-center mb-1">
-                        <small class="text-uppercase fw-bold text-muted" style="font-size: 0.7rem;">
-                            {% if notif.lida %}Lida{% else %}<i class="fas fa-circle text-warning me-1"></i> Nova{% endif %}
-                        </small>
-                        <small class="text-muted">{{ notif.criado_em|timesince }} atrás</small>
-                    </div>
-                    <p class="mb-1 fw-medium text-dark">{{ notif.mensagem }}</p>
-                </a>
-                {% empty %}
-                <div class="text-center py-5">
-                    <i class="far fa-bell-slash fa-3x text-muted mb-3 opacity-25"></i>
-                    <p class="text-muted">Você não tem novas notificações.</p>
-                </div>
-                {% endfor %}
-            </div>
-        </div>
-    </div>
-</div>
-{% endblock %}
+{% extends user.eh_equipe|yesno:"painel/base.html,publico/base.html" %}{% load ui humanize %}
+{% block titulo %}Notificações · {{ salao.nome }}{% endblock %}
+{% block conteudo %}<div class="pilha-g {% if not user.eh_equipe %}largura pagina{% endif %}" style="max-width:46rem">
+  <div class="linha linha-quebra entre"><h1 style="font-size:1.6rem">Notificações</h1>{% if notificacoes_nao_lidas %}<form method="post" action="{% url 'notificacoes:marcar_lidas' %}">{% csrf_token %}<button class="botao leve compacto">Marcar todas como lidas</button></form>{% endif %}</div>
+  <div class="cartao">{% for n in notificacoes %}<div class="linha" style="padding-block:.875rem;{% if not forloop.first %}border-top:1px solid var(--linha){% endif %}"><div class="cresce"><p>{% if n.lida %}{{ n.mensagem }}{% else %}<strong>{{ n.mensagem }}</strong>{% endif %}</p><p class="suave pequeno">{{ n.criado_em|naturaltime }}</p></div>{% if not n.lida %}<span class="selo">Nova</span>{% endif %}{% if n.link %}<a class="botao fantasma compacto" href="{{ n.link }}">Abrir</a>{% endif %}</div>
+  {% empty %}<div class="vazio">{% icone "bell" %}<strong>Nada por aqui</strong><p>Reservas, mudanças e lembretes aparecem nesta página.</p></div>{% endfor %}</div>
+</div>{% endblock %}

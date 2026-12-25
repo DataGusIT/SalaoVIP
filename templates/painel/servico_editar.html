@@ -1,0 +1,7 @@
+{% extends "painel/base.html" %}{% load ui %}
+{% block titulo %}Editar serviço · {{ salao.nome }}{% endblock %}
+{% block conteudo %}
+<div class="cabecalho"><div><h1>Editar serviço</h1><p>Vale para as próximas reservas. As já marcadas mantêm preço e duração.</p></div></div>
+<div class="pilha-g" style="max-width:36rem"><form method="post" class="cartao pilha">{% csrf_token %}{% include "componentes/erros.html" %}{% campo form.nome %}<div class="grade-campos">{% campo form.preco %}{% campo form.duracao_minutos %}</div>{% campo form.descricao %}{% campo form.ativo %}<div class="linha"><button class="botao">Salvar serviço</button><a class="botao leve" href="{% url 'agenda:servicos' %}?profissional={{ servico.profissional_id }}">Voltar</a></div></form>
+<form method="post" action="{% url 'agenda:excluir_servico' servico.pk %}" data-confirmar="Excluir {{ servico.nome }}?" data-botao="Excluir serviço">{% csrf_token %}<button class="botao perigo">{% icone "trash-2" %} Excluir serviço</button></form></div>
+{% endblock %}

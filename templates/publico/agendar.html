@@ -1,0 +1,33 @@
+{% extends "publico/base.html" %}{% load ui static %}
+{% block titulo %}Agendar horário · {{ salao.nome }}{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'js/agendar.js' %}"></script>{% endblock %}
+{% block conteudo %}
+<div class="largura pagina">
+  <h1 class="titulo" style="margin-bottom:2rem">Agendar horário</h1>
+  <noscript><p class="aviso alerta">Ative o JavaScript para ver os horários livres, ou ligue para {{ salao.telefone }}.</p></noscript>
+  {% if equipe %}
+  <form class="assistente" id="assistente" method="post" data-horarios="{% url 'agenda:horarios' %}">{% csrf_token %}
+    <div>
+      <fieldset class="etapa"><legend>Com quem?</legend><div class="escolhas">
+        {% for p in equipe %}<label class="escolha"><input type="radio" name="prof" value="{{ p.pk }}" data-nome="{{ p.nome_exibicao }}"{% if p.pk == prof_inicial %} checked{% endif %}>
+          {% avatar p %}<span><strong>{{ p.nome_exibicao }}</strong><span class="suave pequeno">{% if p.proximo_livre %}Livre {{ p.proximo_livre|date:"D, d/m, H:i"|lower }}{% else %}{{ p.especialidade }}{% endif %}</span></span></label>{% endfor %}
+      </div></fieldset>
+      <fieldset class="etapa" id="etapa-servico" hidden><legend>Qual serviço?</legend><div class="escolhas">
+        {% for p in equipe %}{% for s in p.servicos_ativos %}<label class="escolha"><input type="radio" name="servico" value="{{ s.pk }}" data-prof="{{ p.pk }}" data-nome="{{ s.nome }}" data-preco="{{ s.preco|reais }}"{% if s.pk == servico_inicial.pk %} checked{% endif %}>
+          <span><strong>{{ s.nome }}</strong><span class="suave pequeno">{{ s.duracao_minutos|duracao }}</span></span><span class="preco num">{{ s.preco|reais }}</span></label>{% endfor %}{% endfor %}
+      </div></fieldset>
+      <section class="etapa" id="etapa-hora" hidden><h2>Quando?</h2><div data-seletor aria-live="polite"></div></section>
+    </div>
+    <aside class="cartao resumo" aria-label="Resumo da reserva">
+      <h2>Sua reserva</h2>
+      <dl><div><dt>Profissional</dt><dd data-resumo="prof">A escolher</dd></div><div><dt>Serviço</dt><dd data-resumo="servico">A escolher</dd></div><div><dt>Quando</dt><dd data-resumo="quando">A escolher</dd></div></dl>
+      <div class="campo"><label for="observacao">Recado para o profissional <span class="suave pequeno">(opcional)</span></label><textarea id="observacao" name="observacao" rows="2" maxlength="300">{{ request.GET.observacao|slice:":300" }}</textarea></div>
+      <div class="resumo-total"><span>Total</span><b class="num" data-resumo="total">A escolher</b></div>
+      <input type="hidden" name="inicio" data-inicial="{{ request.GET.inicio }}">
+      <button class="botao largo" data-enviar-reserva disabled>{% if user.is_authenticated %}Confirmar reserva{% else %}Entrar e confirmar{% endif %}</button>
+      <p class="suave pequeno">O pagamento é feito no salão. Dá para cancelar ou remarcar até {{ salao.cancelamento_horas }}h antes.</p>
+    </aside>
+  </form>
+  {% else %}<div class="vazio">{% icone "scissors" %}<strong>Ainda não há profissionais disponíveis</strong><p>Fale com o salão pelo telefone {{ salao.telefone }}.</p></div>{% endif %}
+</div>
+{% endblock %}

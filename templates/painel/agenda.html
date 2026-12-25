@@ -1,0 +1,23 @@
+{% extends "painel/base.html" %}{% load ui %}
+{% block titulo %}Agenda · {{ salao.nome }}{% endblock %}
+{% block conteudo %}{% with modo=semana|yesno:"semana,dia" %}
+<div class="cabecalho"><h1>{% if semana %}{{ de|date:"j M"|lower }} a {{ ate|date:"j M"|lower }}{% if user.eh_gestor %}, {{ prof.primeiro_nome }}{% endif %}{% else %}{{ dia|date:"l, j \d\e F"|lower|capfirst }}{% endif %}</h1><a class="botao" href="{% url 'agenda:encaixe' %}?data={{ dia|date:'Y-m-d' }}&amp;profissional={{ prof.pk }}">{% icone "plus" %} Novo atendimento</a></div>
+<div class="agenda-topo">
+  <div class="linha" style="gap:.25rem"><a class="botao leve compacto" href="?modo={{ modo }}&amp;data={{ anterior|date:'Y-m-d' }}&amp;profissional={{ prof.pk }}" aria-label="{{ semana|yesno:'Semana anterior,Dia anterior' }}">{% icone "chevron-left" %}</a><a class="botao leve compacto" href="?modo={{ modo }}&amp;profissional={{ prof.pk }}">Hoje</a><a class="botao leve compacto" href="?modo={{ modo }}&amp;data={{ seguinte|date:'Y-m-d' }}&amp;profissional={{ prof.pk }}" aria-label="{{ semana|yesno:'Próxima semana,Próximo dia' }}">{% icone "chevron-right" %}</a></div>
+  <form method="get"><input type="hidden" name="modo" value="{{ modo }}"><input type="date" name="data" value="{{ dia|date:'Y-m-d' }}" aria-label="Ir para a data" data-enviar>
+    {% if semana and user.eh_gestor %}<select name="profissional" aria-label="Profissional" data-enviar>{% for p in equipe %}<option value="{{ p.pk }}"{% if p == prof %} selected{% endif %}>{{ p.nome_exibicao }}</option>{% endfor %}</select>{% endif %}</form>
+  <nav class="alternador" aria-label="Visualização"><a href="?modo=dia&amp;data={{ dia|date:'Y-m-d' }}&amp;profissional={{ prof.pk }}"{% if not semana %} aria-current="true"{% endif %}>Dia</a><a href="?modo=semana&amp;data={{ dia|date:'Y-m-d' }}&amp;profissional={{ prof.pk }}"{% if semana %} aria-current="true"{% endif %}>Semana</a></nav>
+</div>
+<div class="grade" tabindex="0" role="region" aria-label="Grade de horários"><div class="grade-interna" style="--n:{{ colunas|length }}">
+  <div class="grade-cab canto"></div>
+  {% for c in colunas %}<div class="grade-cab{% if semana and c.hoje %} hoje{% endif %}">{% if semana %}{{ c.dia|date:"D, d/m"|capfirst }}{% else %}{% avatar c.prof "p" %}<span>{{ c.prof.primeiro_nome }}</span>{% endif %}<span class="suave pequeno" style="margin-left:auto">{{ c.ags|length }}</span></div>{% endfor %}
+  <div class="grade-horas">{% for h in horas %}<span style="height:{{ px_hora }}px">{{ h|stringformat:"02d" }}:00</span>{% endfor %}</div>
+  {% for c in colunas %}<div class="coluna" style="height:{{ altura }}px;background-size:100% {{ px_hora }}px" data-px="{{ px_minuto }}" data-inicio="{{ h_ini }}" data-url="{% url 'agenda:encaixe' %}?profissional={{ c.prof.pk }}&amp;data={{ c.dia|date:'Y-m-d' }}">
+    {% for f in c.fora %}<div class="fora" style="top:{{ f.topo }}px;height:{{ f.altura }}px"></div>{% endfor %}
+    {% for b in c.bloqueios %}<div class="bloqueado" style="top:{{ b.topo }}px;height:{{ b.altura }}px">{{ b.b }}</div>{% endfor %}
+    {% for b in c.blocos %}<a class="bloco {{ b.a.status }}{% if b.altura < 40 %} curto{% endif %}" data-gaveta href="{% url 'agenda:atendimento' b.a.pk %}" style="top:{{ b.topo }}px;height:{{ b.altura|add:-2 }}px" title="{{ b.a.data_hora_inicio|date:'H:i' }} {{ b.a.cliente.nome_exibicao }}, {{ b.a.servico_nome }}"><strong>{{ b.a.data_hora_inicio|date:"H:i" }} {{ b.a.cliente.nome_exibicao }}</strong><span>{{ b.a.servico_nome }}</span></a>{% endfor %}
+    {% if c.agora is not None %}<div class="agora" style="top:{{ c.agora }}px"></div>{% endif %}
+  </div>{% endfor %}
+</div></div>
+<p class="suave pequeno" style="margin-top:.75rem">Toque em um espaço vazio para marcar um atendimento.</p>
+{% endwith %}{% endblock %}

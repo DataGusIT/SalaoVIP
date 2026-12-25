@@ -1,0 +1,1 @@
+{% load ui %}{% if valor is None %}<small>sem período anterior</small>{% else %}<small class="{% if bom %}bom{% else %}ruim{% endif %}">{% if valor >= 0 %}{% icone "arrow-up-right" %}{% else %}{% icone "arrow-down-right" %}{% endif %}{{ modulo }}% {% if valor >= 0 %}a mais{% else %}a menos{% endif %}</small>{% endif %}

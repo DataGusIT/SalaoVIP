@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% load ui %}
+{% block corpo %}
+<div class="acesso">
+  <div class="acesso-marca">
+    <a class="marca" href="{% url 'salao:home' %}">{% include "componentes/marca.html" %}</a>
+    <p class="titulo">{% block frase %}Sua cadeira está reservada.{% endblock %}</p>
+    <p class="pequeno">{{ salao.endereco }}</p>
+  </div>
+  <main class="acesso-form" id="conteudo"><div class="estreito pilha-g">{% block formulario %}{% endblock %}</div></main>
+</div>
+{% endblock %}

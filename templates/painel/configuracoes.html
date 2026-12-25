@@ -1,0 +1,9 @@
+{% extends "painel/base.html" %}{% load ui %}
+{% block titulo %}Configurações · {{ salao.nome }}{% endblock %}
+{% block conteudo %}
+<div class="cabecalho"><h1>Configurações</h1></div>
+<form method="post" class="pilha-g" style="max-width:52rem">{% csrf_token %}{% include "componentes/erros.html" %}
+<section class="cartao pilha"><h2>Identidade do salão</h2><div class="grade-campos">{% campo form.nome %}{% campo form.telefone %}{% campo form.email %}{% campo form.instagram %}{% campo form.endereco "inteiro" %}{% campo form.descricao "inteiro" %}</div></section>
+<section class="cartao pilha"><h2>Regras de agendamento</h2><div class="grade-campos">{% campo form.antecedencia_minutos %}{% campo form.janela_dias %}{% campo form.cancelamento_horas %}{% campo form.intervalo_minutos %}{% campo form.max_reservas_cliente %}</div></section>
+<div><button class="botao">Salvar configurações</button></div></form>
+{% endblock %}

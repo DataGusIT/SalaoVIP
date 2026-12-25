@@ -1,0 +1,24 @@
+{% extends "painel/base.html" %}{% load ui %}
+{% block titulo %}Atendimento · {{ salao.nome }}{% endblock %}
+{% block conteudo %}
+<p style="margin-bottom:1rem"><a href="{% url 'agenda:agenda' %}?data={{ ag.data_hora_inicio|date:'Y-m-d' }}">Voltar para a agenda</a></p>
+<div style="max-width:46rem" data-conteudo-gaveta><div class="pilha-g ficha">
+  <div class="linha">{% avatar ag.cliente "g" %}<div class="cresce"><h1 style="font-size:1.35rem"><a href="{% url 'agenda:cliente' ag.cliente_id %}">{{ ag.cliente.nome_exibicao }}</a></h1><p class="suave">{{ ag.cliente.telefone|default:"Sem telefone" }}</p></div>{% status ag %}</div>
+  {% if faltas >= 2 %}<div class="aviso alerta">{% icone "circle-alert" %}<p>Este cliente já faltou {{ faltas }} vezes. Vale confirmar antes.</p></div>{% endif %}
+  <dl><div><dt>Quando</dt><dd>{{ ag.data_hora_inicio|date:"D, d/m, H:i" }} às {{ ag.data_hora_fim|date:"H:i" }}</dd></div><div><dt>Serviço</dt><dd>{{ ag.servico_nome }}</dd></div><div><dt>Profissional</dt><dd>{{ ag.profissional.nome_exibicao }}</dd></div><div><dt>Valor</dt><dd>{{ ag.preco|reais }}</dd></div></dl>
+  {% if ag.observacao %}<div class="aviso">{% icone "message-circle" %}<p class="quebra">{{ ag.observacao }}</p></div>{% endif %}
+  {% if ag.cancelado_por %}<p class="suave">Cancelado por {{ ag.cancelado_por.nome_exibicao }}.</p>{% endif %}
+  {% if ag.aberto %}
+  <section class="pilha">
+    {% if ag.pode_finalizar %}<div class="acoes"><form method="post" action="{% url 'agenda:acao' ag.pk 'concluir' %}">{% csrf_token %}<div class="campo"><label for="preco">Valor cobrado (R$)</label><input id="preco" name="preco" type="number" min="0" step="0.01" value="{{ ag.preco|stringformat:'.2f' }}" required></div><button class="botao">{% icone "check" %} Concluir</button></form></div>{% endif %}
+    <div class="acoes">
+      {% if ag.cliente.telefone|whatsapp %}<a class="botao leve" href="{{ ag.cliente.telefone|whatsapp:lembrete }}" target="_blank" rel="noopener">{% icone "message-circle" %} Lembrar no WhatsApp</a>{% endif %}
+      {% if ag.pode_marcar_falta %}<form method="post" action="{% url 'agenda:acao' ag.pk 'falta' %}" data-confirmar="Registrar que {{ ag.cliente.primeiro_nome }} não compareceu?" data-botao="Registrar falta">{% csrf_token %}<button class="botao leve">Não compareceu</button></form>{% endif %}
+      <form method="post" action="{% url 'agenda:acao' ag.pk 'cancelar' %}" data-confirmar="Cancelar este atendimento? {{ ag.cliente.primeiro_nome }} será avisado(a)." data-botao="Cancelar atendimento">{% csrf_token %}<button class="botao perigo">Cancelar atendimento</button></form>
+    </div>
+    {% if ag.servico %}<details class="dados"><summary>Remarcar</summary><div class="acoes"><form method="post" action="{% url 'agenda:acao' ag.pk 'remarcar' %}">{% csrf_token %}{% campo form_remarcar.data %}{% campo form_remarcar.hora %}<button class="botao leve">Remarcar</button></form></div></details>{% endif %}
+  </section>{% endif %}
+  {% if dono %}<form method="post" class="pilha">{% csrf_token %}{% campo form_ficha.anotacoes %}<div><button class="botao leve">Salvar ficha</button></div></form>{% endif %}
+  {% if anteriores %}<section><h2 style="margin-bottom:1rem">Visitas anteriores com {{ ag.profissional.primeiro_nome }}</h2><ul class="lista">{% for a in anteriores %}<li><div class="cresce"><strong>{{ a.servico_nome }}</strong>{% if dono and a.anotacoes %}<p class="quebra">{{ a.anotacoes|linebreaksbr }}</p>{% endif %}</div><span class="suave pequeno num">{{ a.data_hora_inicio|date:"d/m/Y" }}</span></li>{% endfor %}</ul></section>{% endif %}
+</div></div>
+{% endblock %}

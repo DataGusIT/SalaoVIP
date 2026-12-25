@@ -1,0 +1,7 @@
+{% extends "painel/base.html" %}{% load ui %}
+{% block titulo %}Portfólio · {{ salao.nome }}{% endblock %}
+{% block conteudo %}
+<div class="cabecalho"><div><h1>Portfólio</h1><p>As fotos aparecem na página pública de {{ prof.primeiro_nome }}</p></div>{% include "componentes/seletor_prof.html" %}</div>
+<div class="colunas"><section class="cartao">{% if fotos %}<div class="fotos">{% for f in fotos %}<figure class="pilha" style="gap:.25rem"><img src="{{ f.imagem.url }}" alt="{{ f.descricao|default:'Foto do portfólio' }}" loading="lazy"><figcaption><span class="quebra">{{ f.descricao }}</span><form method="post" action="{% url 'agenda:excluir_foto' f.pk %}" data-confirmar="Remover esta foto? O arquivo é apagado." data-botao="Remover foto">{% csrf_token %}<button class="botao-icone" aria-label="Remover foto">{% icone "trash-2" %}</button></form></figcaption></figure>{% endfor %}</div>{% else %}<div class="vazio">{% icone "images" %}<strong>Mostre seu trabalho</strong><p>Com três fotos ou mais, elas também aparecem na página inicial.</p></div>{% endif %}</section>
+<form method="post" enctype="multipart/form-data" class="cartao pilha">{% csrf_token %}<h2>Adicionar foto</h2>{% campo form.imagem %}<img class="previa" data-previa alt="Prévia da foto" hidden>{% campo form.descricao %}<p class="suave pequeno">JPG, PNG ou WebP de até 8 MB. Peça autorização a quem aparece na foto.</p><div><button class="botao">Publicar foto</button></div></form></div>
+{% endblock %}

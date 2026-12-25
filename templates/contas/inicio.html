@@ -1,0 +1,28 @@
+{% extends "publico/base.html" %}{% load ui %}
+{% block titulo %}Meus horários · {{ salao.nome }}{% endblock %}
+{% block conteudo %}
+<div class="largura pagina pilha-g">
+  <div class="linha linha-quebra entre"><h1 class="titulo">Olá, {{ user.primeiro_nome }}</h1><a class="botao" href="{% url 'agenda:agendar' %}">{% icone "calendar-plus" %} Agendar horário</a></div>
+  {% if proximo %}{% with a=proximo %}
+  <section class="proximo" aria-label="Próximo horário">
+    <div class="folhinha"><span class="pequeno">{{ a.data_hora_inicio|date:"M"|lower }}</span><b>{{ a.data_hora_inicio|date:"j" }}</b><span class="pequeno">{{ a.data_hora_inicio|date:"D"|lower }}</span></div>
+    <div><h2>{{ a.servico_nome }} às {{ a.data_hora_inicio|date:"H:i" }}</h2><p class="suave">com {{ a.profissional.nome_exibicao }} · {{ a.duracao_minutos|duracao }} · {{ a.preco|reais }}</p></div>
+    {% include "contas/_acoes.html" %}
+  </section>{% endwith %}
+  {% else %}<section class="cartao vazio">{% icone "calendar" %}<strong>Nenhum horário marcado</strong>
+    {% if ritmo %}<p>Você costuma voltar a cada {{ ritmo.dias }} dias e já faz {{ ritmo.ausente }} desde a última visita.</p><a class="botao" href="{% url 'agenda:agendar' %}?servico={{ ritmo.ultimo.servico_id }}">Repetir {{ ritmo.ultimo.servico_nome }} com {{ ritmo.ultimo.profissional.primeiro_nome }}</a>
+    {% else %}<p>Escolha o profissional e veja os horários livres.</p><a class="botao" href="{% url 'agenda:agendar' %}">Ver horários</a>{% endif %}</section>{% endif %}
+  {% if futuros %}<section class="cartao"><h2 style="margin-bottom:1rem">Também marcados</h2>
+    {% for a in futuros %}<div class="registro"><div class="cresce"><strong>{{ a.servico_nome }}</strong><p class="suave pequeno">{{ a.data_hora_inicio|date:"l, d/m, H:i"|lower }} com {{ a.profissional.nome_exibicao }}</p></div>{% include "contas/_acoes.html" %}</div>{% endfor %}</section>{% endif %}
+  {% if historico %}<section class="cartao"><h2 style="margin-bottom:1rem">Histórico</h2>
+    {% for a in historico %}<div class="registro">
+      <div class="cresce"><strong>{{ a.servico_nome }}</strong><p class="suave pequeno">{{ a.data_hora_inicio|date:"d/m/Y" }} com {{ a.profissional.nome_exibicao }}{% if a.preco is not None %} · {{ a.preco|reais }}{% endif %}</p></div>
+      {% if a.avaliacao %}<span class="nota" aria-label="Sua nota: {{ a.avaliacao.nota }}">{% icone "star" %}{{ a.avaliacao.nota }}</span>{% endif %}
+      {% status a %}
+      {% if a.servico.ativo and a.profissional.is_active %}<a class="botao leve compacto" href="{% url 'agenda:agendar' %}?servico={{ a.servico_id }}">{% icone "repeat" %} Repetir</a>{% endif %}
+      {% if a.pode_avaliar %}<details class="avaliar"><summary>Avaliar atendimento</summary><form method="post" action="{% url 'agenda:avaliar' a.pk %}">{% csrf_token %}
+        <fieldset><legend class="oculto">Nota de 1 a 5</legend><div class="estrelas">{% for n in "54321" %}<input class="oculto" type="radio" name="nota" value="{{ n }}" id="n{{ a.pk }}-{{ n }}" required><label for="n{{ a.pk }}-{{ n }}"><span class="oculto">{{ n }}</span>{% icone "star" %}</label>{% endfor %}</div></fieldset>
+        <input name="comentario" maxlength="300" placeholder="Conte como foi (opcional)" aria-label="Comentário"><p class="suave pequeno">Seu primeiro nome e o comentário aparecem na página do profissional.</p><button class="botao compacto">Enviar avaliação</button></form></details>{% endif %}
+    </div>{% endfor %}</section>{% endif %}
+</div>
+{% endblock %}

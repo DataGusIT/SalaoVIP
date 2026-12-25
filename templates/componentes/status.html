@@ -1,0 +1,1 @@
+<span class="selo {% if a.status == 'CONCLUIDO' %}ok{% elif a.status == 'CANCELADO' %}neutro{% elif a.status == 'NAO_COMPARECEU' %}erro{% else %}info{% endif %}">{{ a.get_status_display }}</span>

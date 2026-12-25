@@ -1,0 +1,5 @@
+{% if equipe|length > 1 %}<form method="get" class="linha">
+  <label class="oculto" for="foco">Profissional</label>
+  <select id="foco" name="profissional" data-enviar>{% for p in equipe %}<option value="{{ p.pk }}"{% if p.pk == prof.pk %} selected{% endif %}>{{ p.nome_exibicao }}</option>{% endfor %}</select>
+  {% for nome, valor in extras.items %}<input type="hidden" name="{{ nome }}" value="{{ valor }}">{% endfor %}
+</form>{% endif %}

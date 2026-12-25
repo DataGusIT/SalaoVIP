@@ -1,0 +1,12 @@
+{% extends "contas/base_acesso.html" %}{% load ui %}
+{% block titulo %}Criar conta · {{ salao.nome }}{% endblock %}
+{% block frase %}Um cadastro, e o próximo corte sai em três toques.{% endblock %}
+{% block formulario %}
+<h1 class="titulo">Criar conta</h1>
+<form method="post" class="pilha">{% csrf_token %}{% include "componentes/erros.html" %}
+  <div class="grade-campos" style="grid-template-columns:repeat(2,minmax(0,1fr))">{% campo form.first_name %}{% campo form.last_name %}</div>
+  {% campo form.email %}{% campo form.telefone %}{% campo form.password1 %}<input type="hidden" name="next" value="{{ next }}">
+  <button class="botao largo">Criar conta</button>
+</form>
+<p class="pequeno">Já tem conta? <a href="{% url 'contas:entrar' %}{% if next %}?next={{ next|urlencode:'' }}{% endif %}">Entrar</a></p>
+{% endblock %}

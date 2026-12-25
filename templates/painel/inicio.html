@@ -1,0 +1,39 @@
+{% extends "painel/base.html" %}{% load ui %}
+{% block titulo %}Visão geral · {{ salao.nome }}{% endblock %}
+{% block conteudo %}
+<div class="cabecalho"><div><h1>{{ hoje|date:"l, j \d\e F"|lower|capfirst }}</h1><p>{% if do_dia %}{{ do_dia|length }} atendimento{{ do_dia|length|pluralize }} hoje, {{ previsto_hoje|reais }} previstos{% else %}Nenhum atendimento marcado para hoje{% endif %}</p></div><a class="botao" href="{% url 'agenda:encaixe' %}">{% icone "plus" %} Novo atendimento</a></div>
+<div class="pilha-g">
+  {% if pendentes %}<div class="aviso alerta">{% icone "circle-alert" %}<div><p><strong>{{ pendentes|length }} atendimento{{ pendentes|length|pluralize }} de dias anteriores sem baixa.</strong> Conclua ou registre falta para os números fecharem.</p><p class="pequeno">{% for a in pendentes|slice:":3" %}<a data-gaveta href="{% url 'agenda:atendimento' a.pk %}">{{ a.cliente.primeiro_nome }}, {{ a.data_hora_inicio|date:"d/m H:i" }}</a>{% if not forloop.last %} · {% endif %}{% endfor %}</p></div></div>{% endif %}
+  <div class="linha linha-quebra entre"><h2>Desempenho</h2><nav class="alternador" aria-label="Período">{% for d, nome in periodos.items %}<a href="?periodo={{ d }}"{% if d == periodo_atual %} aria-current="true"{% endif %}>{{ nome }}</a>{% endfor %}</nav></div>
+  <dl class="indicadores">
+    <div class="indicador"><dt>Faturamento</dt><dd>{{ resumo.faturamento|reais }}</dd>{% variacao resumo.variacao.faturamento %}</div>
+    <div class="indicador"><dt>Atendimentos</dt><dd>{{ resumo.concluidos }}</dd>{% variacao resumo.variacao.concluidos %}</div>
+    <div class="indicador"><dt>Ticket médio</dt><dd>{{ resumo.ticket|reais }}</dd>{% variacao resumo.variacao.ticket %}</div>
+    <div class="indicador"><dt>Ocupação</dt><dd>{% if ocupacao is None %}Sem dados{% else %}{{ ocupacao }}%{% endif %}</dd><small>do expediente</small></div>
+    <div class="indicador"><dt>Faltas</dt><dd>{{ resumo.taxa_falta }}%</dd><small>{{ resumo.faltas }} no período</small></div>
+  </dl>
+  <div class="colunas">
+    <div class="pilha-g">
+      <section class="cartao"><div class="cartao-topo"><h2>Faturamento por {% if periodo_atual == '90' %}semana{% else %}dia{% endif %} (R$)</h2></div>
+        <div class="grafico"><svg viewBox="0 -14 {{ grafico.largura }} {{ grafico.altura|add:44 }}" role="group" aria-label="Gráfico de faturamento">
+          {% for l in grafico.linhas %}<line class="eixo" x1="{{ grafico.x0 }}" x2="{{ grafico.largura }}" y1="{{ l.y|floatformat:'0u' }}" y2="{{ l.y|floatformat:'0u' }}"/><text x="{{ grafico.x0|add:-8 }}" y="{{ l.y|add:4|floatformat:'0u' }}" text-anchor="end">{{ l.valor|floatformat:"0" }}</text>{% endfor %}
+          {% for b in grafico.barras %}<g tabindex="0" role="img" aria-label="{{ b.de|date:'d/m' }}: {{ b.total|reais }}" data-dica="{{ b.total|reais }}|{{ b.de|date:'d/m' }}{% if b.ate != b.de %} a {{ b.ate|date:'d/m' }}{% endif %}, {{ b.n }} atend."><rect class="alvo" x="{{ b.x }}" y="0" width="{{ b.w }}" height="{{ grafico.altura }}" fill="transparent"/>{% if b.d %}<path class="barra" d="{{ b.d }}"/>{% endif %}</g>{% if b.rotulo %}<text class="{% cycle '' 'x-alternado' %}" x="{{ b.meio }}" y="{{ grafico.altura|add:22 }}" text-anchor="middle">{{ b.de|date:"d/m" }}</text>{% endif %}{% endfor %}
+        </svg><div class="dica" hidden></div></div>
+        <details class="dados"><summary>Ver em tabela</summary><div class="rolagem"><table class="tabela"><thead><tr><th>Data</th><th class="direita">Atendimentos</th><th class="direita">Faturamento</th></tr></thead><tbody>{% for b in grafico.barras %}<tr><td>{{ b.de|date:"d/m" }}{% if b.ate != b.de %} a {{ b.ate|date:"d/m" }}{% endif %}</td><td class="direita">{{ b.n }}</td><td class="direita">{{ b.total|reais }}</td></tr>{% endfor %}</tbody></table></div></details>
+      </section>
+      {% if desempenho %}<section class="cartao"><div class="cartao-topo"><h2>Equipe</h2></div><div class="rolagem"><table class="tabela"><thead><tr><th>Profissional</th><th class="direita">Atendimentos</th><th class="direita">Ocupação</th><th class="direita">Nota</th><th class="direita">Faturamento</th></tr></thead><tbody>
+        {% for l in desempenho %}<tr><td><a class="linha" href="{% url 'agenda:agenda' %}?modo=semana&amp;profissional={{ l.prof.pk }}">{% avatar l.prof "p" %}{{ l.prof.nome_exibicao }}</a></td><td class="direita">{{ l.n }}</td><td class="direita">{% if l.ocupacao is None %}sem expediente{% else %}{{ l.ocupacao }}%{% endif %}</td><td class="direita">{% if l.nota %}{{ l.nota|floatformat:1 }}{% else %}<span class="suave">sem nota</span>{% endif %}</td><td class="direita">{{ l.total|reais }}</td></tr>{% endfor %}</tbody></table></div></section>{% endif %}
+    </div>
+    <div class="pilha-g">
+      <section class="cartao"><div class="cartao-topo"><h2>Hoje</h2><a class="pequeno" href="{% url 'agenda:agenda' %}">Abrir agenda</a></div>
+        {% if do_dia %}<ul class="lista" style="max-height:24rem;overflow:auto">{% for a in do_dia %}<li class="{% if not a.aberto %}passou{% endif %}{% if a == seguinte %} atual{% endif %}"><span class="hora-fixa">{{ a.data_hora_inicio|date:"H:i" }}</span><a class="item cresce" data-gaveta href="{% url 'agenda:atendimento' a.pk %}"><strong>{{ a.cliente.nome_exibicao }}</strong><span class="suave pequeno">{{ a.servico_nome }}{% if user.eh_gestor %} com {{ a.profissional.primeiro_nome }}{% endif %}</span></a>{% if a == seguinte %}<span class="selo alerta">A seguir</span>{% elif not a.aberto %}{% status a %}{% endif %}</li>{% endfor %}</ul>
+        {% else %}<div class="vazio">{% icone "calendar" %}<strong>Dia livre</strong><p>As reservas de hoje aparecem aqui.</p></div>{% endif %}</section>
+      <section class="cartao"><div class="cartao-topo"><h2>Hora de chamar de volta</h2></div>
+        {% if chamar %}<p class="suave pequeno" style="margin-bottom:1rem">Passaram do próprio ritmo de retorno e não têm nada marcado.</p><ul class="lista">{% for c in chamar %}<li><a class="item cresce" href="{% url 'agenda:cliente' c.cliente %}"><strong>{{ c.nome }}</strong><span class="suave pequeno">vinha a cada {{ c.ritmo }} dias, sumiu há {{ c.ausente }}</span></a>
+          {% if c.telefone|whatsapp %}{% with "Olá, "|add:c.nome|add:"! Sentimos sua falta por aqui. Quer que eu separe um horário para você esta semana?" as texto %}<a class="botao leve compacto" href="{{ c.telefone|whatsapp:texto }}" target="_blank" rel="noopener" aria-label="Chamar {{ c.nome }} no WhatsApp">{% icone "message-circle" %} Chamar</a>{% endwith %}{% endif %}</li>{% endfor %}</ul>
+        {% else %}<p class="suave">Ninguém atrasado. Quando um cliente passar do ritmo habitual, ele aparece aqui.</p>{% endif %}</section>
+      <section class="cartao"><div class="cartao-topo"><h2>Serviços que mais faturam</h2></div>{% if top_servicos %}<ul class="pilha">{% for s in top_servicos %}<li><div class="linha entre pequeno" style="margin-bottom:.375rem"><span>{{ s.servico_nome }} <span class="suave">({{ s.n }})</span></span><b class="num">{{ s.total|reais }}</b></div><div class="medidor"><span style="width:{{ s.parte }}%"></span></div></li>{% endfor %}</ul>{% else %}<p class="suave">Conclua atendimentos para ver o ranking.</p>{% endif %}</section>
+    </div>
+  </div>
+</div>
+{% endblock %}

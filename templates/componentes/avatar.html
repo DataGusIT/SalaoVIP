@@ -1,0 +1,1 @@
+{% load ui %}{% if u.foto %}<img class="avatar {{ tamanho }}" src="{{ u.foto.url }}" alt="" loading="lazy">{% else %}<span class="avatar {{ tamanho }}" aria-hidden="true">{{ u|iniciais }}</span>{% endif %}

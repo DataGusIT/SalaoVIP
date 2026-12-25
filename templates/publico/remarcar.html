@@ -1,0 +1,14 @@
+{% extends "publico/base.html" %}{% load ui static %}
+{% block titulo %}Remarcar · {{ salao.nome }}{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'js/agendar.js' %}"></script>{% endblock %}
+{% block conteudo %}
+<div class="largura pagina">
+  <h1 class="titulo" style="margin-bottom:2rem">Remarcar horário</h1>
+  <form class="assistente" id="assistente" method="post" data-horarios="{% url 'agenda:horarios' %}" data-servico="{{ ag.servico_id }}" data-remarcar="{{ ag.pk }}">{% csrf_token %}
+    <section class="etapa"><h2>Escolha o novo horário</h2><div data-seletor aria-live="polite"></div></section>
+    <aside class="cartao resumo"><h2>{{ ag.servico_nome }}</h2>
+      <dl><div><dt>Profissional</dt><dd>{{ ag.profissional.nome_exibicao }}</dd></div><div><dt>Horário atual</dt><dd>{{ ag.data_hora_inicio|date:"l, d/m, H:i"|lower }}</dd></div><div><dt>Novo horário</dt><dd data-resumo="quando">A escolher</dd></div></dl>
+      <input type="hidden" name="inicio"><button class="botao largo" data-enviar-reserva disabled>Confirmar novo horário</button><a class="botao leve largo" href="{% url 'contas:inicio' %}">Manter como está</a></aside>
+  </form>
+</div>
+{% endblock %}

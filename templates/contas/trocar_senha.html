@@ -1,0 +1,5 @@
+{% extends "contas/base_acesso.html" %}{% load ui %}
+{% block titulo %}Trocar senha · {{ salao.nome }}{% endblock %}
+{% block formulario %}<h1 class="titulo">Trocar senha</h1>
+<form method="post" class="pilha">{% csrf_token %}{% include "componentes/erros.html" %}{% campo form.old_password %}{% campo form.new_password1 %}{% campo form.new_password2 %}<button class="botao largo">Salvar senha nova</button></form>
+<a class="pequeno" href="{% url 'contas:perfil' %}">Voltar ao perfil</a>{% endblock %}

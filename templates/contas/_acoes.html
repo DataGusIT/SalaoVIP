@@ -1,0 +1,2 @@
+{% if a.pode_cancelar %}<div class="linha linha-quebra"><a class="botao leve compacto" href="{% url 'agenda:remarcar' a.pk %}">Remarcar</a><form method="post" action="{% url 'agenda:cancelar' a.pk %}" data-confirmar="Cancelar {{ a.servico_nome }} de {{ a.data_hora_inicio|date:'d/m, H:i' }}? O horário volta a ficar livre para outras pessoas." data-botao="Cancelar horário">{% csrf_token %}<button class="botao leve compacto">Cancelar</button></form></div>
+{% else %}<p class="suave pequeno">Para mudar, fale com o salão:<br>{{ salao.telefone }}</p>{% endif %}

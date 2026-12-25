@@ -1,0 +1,10 @@
+{% load ui %}
+<form method="post" enctype="multipart/form-data" class="cartao pilha-g">{% csrf_token %}{% include "componentes/erros.html" %}
+  <div class="linha">{% avatar user "g" %}<div class="cresce">{% campo form.foto %}</div></div>
+  <div class="grade-campos">{% campo form.first_name %}{% campo form.last_name %}{% campo form.telefone %}
+  <div class="campo"><span class="rotulo">E-mail</span><p class="quebra" style="padding-block:.55rem">{{ user.email|default:"Não informado" }}</p></div>
+  {% if form.especialidade %}{% campo form.especialidade "inteiro" %}{% campo form.bio "inteiro" %}{% endif %}</div>
+  <div><button class="botao">Salvar perfil</button></div>
+</form>
+<div class="linha linha-quebra"><a class="botao leve" href="{% url 'contas:trocar_senha' %}">{% icone "key-round" %} Trocar senha</a>
+{% if user.foto %}<form method="post" action="{% url 'contas:remover_foto' %}" data-confirmar="Remover sua foto de perfil?" data-botao="Remover foto">{% csrf_token %}<button class="botao perigo">Remover foto</button></form>{% endif %}</div>

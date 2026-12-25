@@ -1,0 +1,3 @@
+{% extends "publico/base.html" %}
+{% block titulo %}{{ titulo }} · {{ salao.nome }}{% endblock %}
+{% block conteudo %}<div class="estreito pagina pilha-g" style="align-content:center"><p class="suave num">Erro {{ codigo }}</p><h1 class="titulo">{{ titulo }}</h1><p>{{ mensagem }}</p><div><a class="botao" href="/">Ir para o início</a></div></div>{% endblock %}

@@ -1,0 +1,3 @@
+{% extends user.eh_equipe|yesno:"painel/base.html,publico/base.html" %}
+{% block titulo %}Meu perfil · {{ salao.nome }}{% endblock %}
+{% block conteudo %}<div class="pilha-g {% if not user.eh_equipe %}largura pagina{% endif %}" style="max-width:46rem"><h1 style="font-size:1.6rem">Meu perfil</h1>{% include "contas/_perfil_corpo.html" %}</div>{% endblock %}
